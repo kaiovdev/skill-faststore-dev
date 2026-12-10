@@ -1,6 +1,6 @@
 # Componentes React legíveis e sustentáveis
 
-Use SOLID e Clean Code como critérios de decisão, não como exigência de camadas, classes ou arquivos extras. A solução mais simples que expõe responsabilidades e contratos com clareza costuma ser a mais fácil de manter. Antes de criar pastas ou arquivos, observe componentes análogos no projeto atual: localização, nomes, exports, composição, hooks e estilos. Siga o padrão comprovado dessa área, seja Atomic Design ou outra organização, e as APIs da versão instalada. Não imponha a estrutura de outro projeto.
+Organize obrigatoriamente a interface React por composição: o componente pai renderiza o conjunto por meio de subcomponentes com responsabilidades únicas. Nenhum componente deve acumular várias responsabilidades. A divisão independe do tamanho do arquivo ou de reutilização prevista. Use SOLID e Clean Code para definir essas fronteiras. Antes de criar pastas ou arquivos, observe componentes análogos no projeto atual: localização, nomes, exports, hooks e estilos. Preserve essas convenções, seja Atomic Design ou outra organização, e as APIs da versão instalada; uma implementação local monolítica não dispensa a separação obrigatória no componente desenvolvido.
 
 ## Antes de criar um componente
 
@@ -18,19 +18,20 @@ Quando o usuário pedir ajuda para desenvolver um componente existente, leia sua
 ## Projetar antes de codificar
 
 1. Descreva em uma frase a responsabilidade do componente e o que suas props representam. Identifique quem fornece dados, quem controla estado e quais efeitos externos existem.
-2. Separe apresentação, regra de negócio e acesso a dados quando essa distinção tornar o fluxo mais claro ou permitir teste útil. Um componente pequeno pode continuar unido; não extraia hooks, helpers ou serviços apenas para reduzir linhas.
+2. Separe apresentação, regra de negócio e acesso a dados. Divida os blocos de interface em subcomponentes; coloque estado e efeitos de uma interação no componente responsável ou em um hook específico, regras e transformações puras em funções próprias e integrações na camada apropriada do projeto. O pai coordena apenas o estado compartilhado necessário à composição, por props e callbacks explícitos.
 3. Defina tipos explícitos e estreitos para props, estados e callbacks. Prefira dados derivados a estado duplicado. Dê nomes que expressem a regra da loja; evite booleanos ambíguos, abreviações obscuras e comentários que apenas repetem o código.
-4. Faça a renderização revelar o fluxo principal. Trate loading, erro, vazio e sucesso em pontos previsíveis; extraia condicionais complexas para funções ou subcomponentes com nomes claros quando isso facilitar a leitura.
+4. Faça o JSX do pai revelar a composição e o fluxo principal. Trate loading, erro, vazio e sucesso em pontos previsíveis e distribua a renderização dos blocos entre subcomponentes nomeados. Não substitua a componentização por várias funções `renderX()` ou definições de componentes dentro do pai; declare os subcomponentes no escopo do módulo ou em arquivos próprios conforme a organização local.
 
 ## Composição, pastas e exports
 
-- Deixe a seção principal responsável pela composição e pelo contrato com o CMS. Extraia componentes para partes com estado, efeitos, regras ou evolução próprios, como busca, navegação e ações; mantenha props pequenas e explícitas. Não crie um arquivo por elemento visual apenas para reduzir o tamanho do pai.
+- Deixe a seção principal responsável pela composição e pelo contrato com o CMS. Ela deve renderizar subcomponentes para os blocos que formam a interface, como cabeçalho, conteúdo, formulário e ações; cada filho pode compor outros filhos seguindo a mesma regra. Mantenha props pequenas e explícitas. Uma folha com responsabilidade única, como um título ou botão, não exige subdivisão artificial por tag HTML.
+- Por exemplo, uma seção `Newsletter` compõe `NewsletterHeader`, `NewsletterForm` e `NewsletterFeedback`. O formulário cuida dos campos e da interação, um hook como `useNewsletter` encapsula envio e estados da requisição, e o feedback apresenta o resultado. O pai conecta essas partes sem concentrar suas implementações.
 - Quando a área do projeto usa uma pasta por componente, reúna implementação, estilos e tipos locais nela. Use `index.ts` para expor a API pública da pasta e importe pela pasta nos consumidores. Preserve o estilo de exportação da área: `export *` reexporta exports nomeados, mas não o `default`; para um componente default, use um reexport explícito ou converta os consumidores de forma coerente.
 - Ao mover arquivos, atualize todos os consumidores e confira os caminhos relativos, inclusive de SCSS e tipos. Um SCSS compartilhado pode continuar junto da seção quando layout e breakpoints são coordenados; separe estilos quando tiverem responsabilidade independente.
 
 ## Aplicação prática de SOLID
 
-- **Responsabilidade única:** cada componente ou hook deve ter um motivo principal para mudar. Um bloco visual que também busca dados, traduz contratos externos, atualiza carrinho e envia analytics merece fronteiras explícitas quando essas partes evoluem separadamente.
+- **Responsabilidade única:** cada componente ou hook deve ter um motivo principal para mudar. Um bloco visual que também busca dados, traduz contratos externos, atualiza carrinho e envia analytics deve ter essas responsabilidades separadas em componentes, hooks e funções apropriados, mesmo que ainda não sejam reutilizados.
 - **Aberto para extensão:** use composição, slots ou props existentes quando houver variação real de comportamento. Não crie um framework de variantes para uma única necessidade.
 - **Substituição:** componentes que implementam a mesma interface devem manter semântica de props, acessibilidade e comportamento esperado. Um override não deve quebrar contratos do componente ou da seção original.
 - **Segregação de interfaces:** exponha apenas props necessárias a cada consumidor; evite passar objetos enormes de API/CMS quando o componente usa poucos campos.
@@ -38,4 +39,4 @@ Quando o usuário pedir ajuda para desenvolver um componente existente, leia sua
 
 ## Revisão humana
 
-Leia o diff como alguém que manterá o componente depois: é possível entender o caso principal sem saltar por muitos arquivos? Cada abstração tem um motivo? Os nomes explicam a intenção? O fluxo de dados e os efeitos são rastreáveis? A revisão local cobre riscos que o build do usuário não observará? Remova duplicação relevante e código morto, mas preserve convenções locais e evite refatoração lateral sem necessidade.
+Leia o diff como alguém que manterá o componente depois: o pai renderiza o conjunto por composição? Cada subcomponente tem uma única responsabilidade? A lógica de dados e negócio está nas fronteiras adequadas? Os nomes explicam a intenção? O fluxo de dados e os efeitos são rastreáveis? A revisão local cobre riscos que o build do usuário não observará? Corrija concentrações de responsabilidades no componente desenvolvido antes da entrega. Remova duplicação relevante e código morto, mas preserve convenções locais e evite refatoração lateral sem necessidade.

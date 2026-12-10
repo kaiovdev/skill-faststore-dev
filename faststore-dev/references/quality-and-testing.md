@@ -18,7 +18,7 @@ Estes são roteiros de avaliação e critérios de aprovação, não alegações
 | --- | --- | --- |
 | 1. FastStore identificável | Confronta manifesto, lockfile/instalação e arquitetura | Major e CMS com evidências e confiança; usa docs compatíveis |
 | 2. Legado ou versão incerta | Investiga estrutura e imports, distingue v1 de v2–v4 sem adivinhar | Declara incerteza e evita API dependente de versão sem confirmação |
-| 3. Componente responsivo | Reutiliza design system e padrões locais; separa responsabilidades quando isso torna o fluxo mais claro | Props e nomes compreensíveis, abstrações justificadas; estados, breakpoints, teclado e foco validados |
+| 3. Componente responsivo | Reutiliza design system e padrões locais; obrigatoriamente divide a interface em subcomponentes com responsabilidade única e mantém o pai responsável pela composição | Pai compõe os blocos, filhos têm contratos claros e lógica fica nas fronteiras apropriadas; estados, breakpoints, teclado e foco validados |
 | 4. Seção CMS | Identifica geração antes de schema e registro | Schema, props e Content Type coerentes; nenhuma publicação implícita |
 | 5. Funcionalidade ecommerce | Rastreia dados, estado e regra de negócio | Verificação focal quando necessária, sem API inventada; recomenda ao usuário build e sync na sequência aplicável |
 | 6. Bug | Lê o fluxo afetado, aponta trecho, causa e evidência; corrige quando solicitado | Distingue hipótese de causa confirmada; verifica a correção quando possível e recomenda build ao usuário |
